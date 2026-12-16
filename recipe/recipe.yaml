@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.7.0"
+  version: "0.8.0"
 
 package:
   name: radical.orbit
@@ -9,25 +9,23 @@ package:
 
 source:
   url: https://pypi.org/packages/source/r/radical.orbit/radical_orbit-${{ version }}.tar.gz
-  sha256: 261e62effd8b8fcc67f32c2b7dde5b92779cdbf47ba6320bb862ad9b1f1060ce
+  sha256: 7568a7b95a124f2fafa9db8ee36a619cc3a6a789cd4b34c91bda2cabf20d44cc
 
 build:
-  number: 1
-  # not noarch: setup.py templates the build interpreter's purelib path
-  # (lib/pythonX.Y/site-packages) into bin/radical-orbit-endpoint-wrapper.sh
-  # POSIX-only upstream (shell-script entry points, POSIX classifiers)
-  skip:
-    - win
+  number: 0
+  noarch: python
   script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
   host:
-    - python
+    - python ${{ python_min }}.*
     - setuptools
     - wheel
     - pip
   run:
-    - python
+    # POSIX-only upstream (shell-script entry points, POSIX classifiers)
+    - __unix
+    - python >=${{ python_min }}
     - httpx
     - msgpack-python
     - cloudpickle
@@ -40,7 +38,7 @@ requirements:
     - rich
     - psij-python
     - rhapsody-py
-    - globus-sdk
+    - globus-sdk >=3.11,<5
     - authlib
 
 tests:
@@ -48,6 +46,9 @@ tests:
       imports:
         - radical.orbit
       pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
   - script:
       - radical-orbit-endpoint-wrapper.sh --help
 
