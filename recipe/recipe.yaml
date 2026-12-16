@@ -13,19 +13,19 @@ source:
 
 build:
   number: 0
-  # POSIX-only upstream (shell-script entry points, POSIX classifiers)
-  skip:
-    - win
+  noarch: python
   script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
   host:
-    - python
+    - python ${{ python_min }}.*
     - setuptools
     - wheel
     - pip
   run:
-    - python
+    # POSIX-only upstream (shell-script entry points, POSIX classifiers)
+    - __unix
+    - python >=${{ python_min }}
     - httpx
     - msgpack-python
     - cloudpickle
@@ -46,6 +46,9 @@ tests:
       imports:
         - radical.orbit
       pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
   - script:
       - radical-orbit-endpoint-wrapper.sh --help
 
